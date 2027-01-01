@@ -41,6 +41,8 @@ The guest quiz is at https://koolskull.github.io/howwelldoyouknowyourcity/. That
 bun run build:pages
 ```
 
+That writes `dist/`. The live site is the `gh-pages` branch, which is only the built files plus `.nojekyll`. Copy `dist/` there and push `gh-pages` when the guest quiz should update. A push to `main` does not update the site.
+
 ```bash
 bun test
 ```
