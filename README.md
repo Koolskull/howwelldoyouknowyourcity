@@ -1,6 +1,28 @@
 # How well do you know your city?
 
-A Los Angeles landmark quiz. The city is a folder of facts, so another city is a pack plus a line in the registry. This build plays in the browser. It does not deploy, and it does not publish store or console binaries.
+A quiz about a real city. Los Angeles is the first one. The aim is that a player learns the place by heart: the landmarks, the history, the plants, and the events, and finishes a round more curious than when they started.
+
+A question is tied to a spot on the map. A right answer leaves a green check there. A miss greys the ground around it. The latest try wins, so a later correct answer clears the grey. After the answer, the card keeps going: articles, the place itself, and local businesses when a published source supports them. The pleasure is noticing how much of the city is still unknown, then wanting the next fact.
+
+Behind the card, the city is a stack of hand-drawn ink plates. Near plates slide farther than far ones when the pointer moves. The drawings are the city’s own pictures. Artists add them. Another city is the same shape: neighborhoods, places with coordinates, sourced facts, and plates. See [docs/artists.md](docs/artists.md) if you want to draw a location.
+
+This build plays in the browser. It does not publish store or console binaries.
+
+## Play
+
+Open the app and press Play. A guest round works with no account. Marks from a guest round stay in that browser. An account keeps a solo rating on a profile.
+
+Keys 1–4 answer. In a battle, Space buzzes. A gamepad’s face buttons answer, and the stick moves the ink layers. The first buzz gets to answer. A miss passes the turn.
+
+Ranked battles and the public board need a verified email and an authenticator. The account system lives in this repo: email, password, a one-time email code, and a time-based authenticator. Wallet Connect is planned and is not connected yet. In development the email code is printed by the API and returned in the register response.
+
+The city view is the standard OpenStreetMap, from tile.openstreetmap.org. The map credits OpenStreetMap contributors. No map key ships in the client.
+
+## For artists
+
+[docs/artists.md](docs/artists.md) is the invitation and the brief: what a plate is, which depth it belongs in, how to propose a place the quiz does not have yet, and how to send the file from Add.
+
+A plate stays pending until it is reviewed. It does not enter the live city or the scored deck on its own.
 
 ## Run
 
@@ -9,26 +31,18 @@ bun install
 bun run dev
 ```
 
-The quiz is at http://127.0.0.1:5173. The API is at http://127.0.0.1:3001. Vite proxies `/api`, including the battle websocket.
+The quiz is at http://localhost:5173/. The API is at http://127.0.0.1:3001. Vite proxies `/api`, including the battle websocket. Use `localhost` for the quiz page.
+
+## Site
+
+The guest quiz is at https://koolskull.github.io/howwelldoyouknowyourcity/. That host is the static build only. Accounts, ranked battles, and submitted questions need the Bun server, so on the public site a guest plays in the browser and the marks stay on that device.
+
+```bash
+bun run build:pages
+```
 
 ```bash
 bun test
 ```
 
-## Play
-
-Solo play works as a guest. Right answers stamp a green check on the road map. Misses grey about 850 meters around the place. The latest attempt wins, so a later correct answer clears a miss. Guest marks stay in this browser. Log in to keep a solo rating.
-
-Keys 1–4 answer. In a battle, Space buzzes. A gamepad’s face buttons answer, and the stick moves the ink layers. The first buzz gets to answer. A miss passes the turn.
-
-Ranked battles and the public board need a verified email and an authenticator. The login is in this repo: email, password, a one-time email code, TOTP, and an optional Ethereum wallet (`personal_sign`). There is no Auth0 or Clerk. In development the email code is printed by the API and returned in the register response.
-
-## Map
-
-The city view is a top-down road map from OpenStreetMap tiles served by CARTO (Voyager). It is not a Google Maps embed. No map key ships in the client.
-
-## Drafts
-
-Question drafts are written on the server from fact cards already in the pack. Set `XAI_API_KEY` in `.env` for that. The key never goes to the browser. Without it, generate returns 503. User-submitted questions and artwork plates are stored as pending and are not in the scored deck.
-
-Artwork is a transparent PNG, each side between 800 and 4096 pixels, at most 8MB. 1600×900 is the target.
+Question drafts are written on the server from fact cards already in the pack. Set `XAI_API_KEY` in `.env` for that. The key never goes to the browser. Without it, generate returns 503.

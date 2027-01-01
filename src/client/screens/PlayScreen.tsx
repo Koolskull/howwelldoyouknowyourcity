@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isCorrect } from "../../cities/round";
 import type { CityPack, Question } from "../../cities/types";
+import { OverCity } from "../CityOverlay";
 import { CityMap } from "../map/CityMap";
 import { keepGoing } from "../readings";
 import type { MapMark } from "../../shared/marks";
@@ -31,6 +32,7 @@ export function PlayScreen({
 }) {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
+  const [settled, setSettled] = useState(false);
   const [pulse, setPulse] = useState(0);
   const question = round[index];
 
@@ -50,6 +52,24 @@ export function PlayScreen({
 
   const answerRef = useRef(answer);
   answerRef.current = answer;
+  useEffect(() => {
+    if (choice === null) {
+      setSettled(false);
+      return;
+    }
+    const id = window.setTimeout(() => setSettled(true), reduced ? 0 : 700);
+    return () => window.clearTimeout(id);
+  }, [choice, index, reduced]);
+  useEffect(() => {
+    const landscape = window.matchMedia("(orientation: landscape)").matches;
+    if (!landscape) return;
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+    if (!settled) {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    document.querySelector(".quiz-row")?.scrollIntoView({ behavior, block: "start" });
+  }, [settled, index, reduced]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
@@ -75,48 +95,52 @@ export function PlayScreen({
     }
   }
 
+  const stamp = revealed ? (
+    <div className={`stamp ${correct ? "good" : "bad"}`} aria-hidden="true">{correct ? "✓" : "×"}</div>
+  ) : null;
+
   return (
     <main className="play">
-      <section className="map-pane">
-        <p className="legend">
-          <span><i className="swatch check">✓</i> correct</span>
-          <span><i className="swatch grey" /> missed</span>
-        </p>
-        <CityMap
-          pack={pack}
-          marks={marks}
-          focusId={revealed ? question.landmarkId : undefined}
-          pulse={pulse}
-          reducedMotion={reduced}
-        />
-        <p className="note">{landmark?.pinNote ?? "Top-down road map. Checks stay. A later right answer clears a miss."}</p>
-      </section>
-      <article className={`card ${revealed ? (correct ? "right" : "wrong") : ""}`}>
-        <p className="note">{index + 1} / {round.length} · {question.topic} · keys 1–4</p>
-        <h2>{question.prompt}</h2>
-        {correct ? <div className="stamp" aria-label="Correct">✓</div> : null}
-        <div className="choices">
-          {question.choices.map((label, choiceIndex) => {
-            const mine = choice === choiceIndex;
-            const showRight = revealed && choiceIndex === question.correct;
-            const showWrong = revealed && mine && !correct;
-            return (
-              <button
-                key={label}
-                className={`choice ${showRight ? "good" : ""} ${showWrong ? "bad" : ""}`}
-                disabled={revealed}
-                onClick={() => answer(choiceIndex)}
-              >
-                {choiceIndex + 1}. {label}
-                {showRight ? " ✓" : ""}
-              </button>
-            );
-          })}
+      <p className="sr" role="status">{revealed ? (correct ? "Correct" : "Wrong") : ""}</p>
+      {revealed ? <div key={`${question.id}-${pulse}`} className={`verdict ${correct ? "right" : "wrong"}`} aria-hidden="true" /> : null}
+      {settled ? null : (
+        <OverCity>
+        <div className="quiz-overlay">
+          <article className={`card ask ${revealed ? (correct ? "right" : "wrong") : ""}`}>
+            <p className="note">{index + 1} / {round.length} · {question.topic} · keys 1–4</p>
+            <h2>{question.prompt}</h2>
+            {stamp}
+            <div className="choices">
+              {question.choices.map((label, choiceIndex) => {
+                const mine = choice === choiceIndex;
+                const showRight = revealed && choiceIndex === question.correct;
+                const showWrong = revealed && mine && !correct;
+                return (
+                  <button
+                    key={label}
+                    className={`choice ${showRight ? "good" : ""} ${showWrong ? "bad" : ""}`}
+                    disabled={revealed}
+                    onClick={() => answer(choiceIndex)}
+                  >
+                    {choiceIndex + 1}. {label}
+                    {showRight ? " ✓" : ""}
+                  </button>
+                );
+              })}
+            </div>
+          </article>
         </div>
-        {revealed ? (
-          <>
+        </OverCity>
+      )}
+      {settled ? (
+        <div className="quiz-row">
+          <article className={`card module ${correct ? "right" : "wrong"}`}>
+            {stamp}
             <p className="fact">{question.fact}</p>
             <p className="note"><a href={question.sourceUrl}>Source</a></p>
+            <button className="solid" onClick={advance}>{index + 1 >= round.length ? "See the city" : "Next"}</button>
+          </article>
+          <article className="card module">
             <h3>Keep going</h3>
             <ul className="readings">
               {readings.map((reading) => (
@@ -129,10 +153,23 @@ export function PlayScreen({
                 </li>
               ))}
             </ul>
-            <button className="solid" onClick={advance}>{index + 1 >= round.length ? "See the city" : "Next"}</button>
-          </>
-        ) : null}
-      </article>
+          </article>
+          <section className="card module map-module">
+            <p className="legend">
+              <span><i className="swatch check">✓</i> correct</span>
+              <span><i className="swatch grey" /> missed</span>
+            </p>
+            <CityMap
+              pack={pack}
+              marks={marks}
+              focusId={question.landmarkId}
+              pulse={pulse}
+              reducedMotion={reduced}
+            />
+            <p className="note">{landmark?.pinNote ?? "OpenStreetMap. Checks stay. A later right answer clears a miss."}</p>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

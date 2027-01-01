@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { listCities, loadCity } from "../cities/registry";
 import { buildRound } from "../cities/round";
 import type { Question, RoundOptions } from "../cities/types";
@@ -7,6 +7,7 @@ import { api, type PublicUser, type ServerAttempt } from "./api";
 import { CityStage } from "./stage/CityStage";
 import { readGuestAttempts, writeGuestAttempt } from "./storage";
 import { bindStagePointer, useReducedMotion } from "./useControls";
+import { CityCorner } from "./ThemeToggle";
 import { AccountScreen } from "./screens/AccountScreen";
 import { BattleScreen } from "./screens/BattleScreen";
 import { ContributeScreen } from "./screens/ContributeScreen";
@@ -18,11 +19,22 @@ import { TitleScreen } from "./screens/TitleScreen";
 type View = "title" | "setup" | "play" | "score" | "battle" | "account" | "contribute";
 
 function viewFromHash(): View {
-  const name = location.hash.replace(/^#\/?/, "");
+  const name = location.hash.replace(/^#\/?/, "").split("/")[0] ?? "";
   if (name === "setup" || name === "play" || name === "score" || name === "battle" || name === "account" || name === "contribute") {
     return name;
   }
   return "title";
+}
+
+class StageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed) return null;
+    return this.props.children;
+  }
 }
 
 export function App() {
@@ -65,6 +77,16 @@ export function App() {
   useEffect(() => {
     if ((view === "play" || view === "score") && round.length === 0) go("setup");
   }, [view, round.length]);
+  useEffect(() => {
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+    const landscape = window.matchMedia("(orientation: landscape)").matches;
+    if (view === "title" || view === "play") {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    if (landscape) document.querySelector(".modules")?.scrollIntoView({ behavior, block: "start" });
+    else window.scrollTo({ top: 0, behavior });
+  }, [view, reduced]);
 
   function go(next: View) {
     location.hash = next === "title" ? "#/" : `#/${next}`;
@@ -120,58 +142,65 @@ export function App() {
   const marks = marksFromAttempts(attempts, pack.landmarks);
 
   return (
-    <div className="shell">
-      <CityStage layers={pack.layers} />
+    <div className={`shell view-${view}`}>
+      <div className="city-band">
+        <StageBoundary>
+          <CityStage layers={pack.layers} />
+        </StageBoundary>
+        {view === "title" ? (
+          <TitleScreen
+            pack={pack}
+            reduced={reduced}
+            onPlay={() => go("setup")}
+            onBattle={() => go("battle")}
+            onAccount={() => go("account")}
+            onContribute={() => go("contribute")}
+          />
+        ) : (
+          <header className="top">
+            <button className="wordmark" onClick={() => go("title")}>How well do you know your city?</button>
+            <nav>
+              <button className="solid" onClick={() => go("setup")}>Play</button>
+              <button className="solid" onClick={() => go("battle")}>Battle</button>
+              <button className="solid" onClick={() => go("account")}>{user ? user.displayName : "Profile"}</button>
+              <button className="solid" onClick={() => go("contribute")}>Add</button>
+            </nav>
+            <CityCorner name={pack.script} />
+          </header>
+        )}
+      </div>
       {view === "title" ? null : (
-        <header className="top">
-          <button className="wordmark" onClick={() => go("title")}>How well do you know your city?</button>
-          <nav>
-            <button className="ghost" onClick={() => go("setup")}>Play</button>
-            <button className="ghost" onClick={() => go("battle")}>Battle</button>
-            <button className="ghost" onClick={() => go("account")}>{user ? user.displayName : "Profile"}</button>
-            <button className="ghost" onClick={() => go("contribute")}>Add</button>
-          </nav>
-          <p className="script">{pack.script}</p>
-        </header>
+        <div className="modules">
+          {view === "setup" ? <SetupScreen pack={pack} onStart={start} /> : null}
+          {view === "play" && round.length > 0 ? (
+            <PlayScreen pack={pack} round={round} marks={marks} reduced={reduced} onAttempt={onAttempt} onFinish={() => void finish()} />
+          ) : null}
+          {view === "score" && round.length > 0 ? (
+            <ScoreScreen
+              pack={pack}
+              round={round}
+              picks={picks}
+              marks={marks}
+              reduced={reduced}
+              note={scoreNote}
+              rating={scoreRating}
+              onAgain={() => go("setup")}
+            />
+          ) : null}
+          {view === "battle" ? (
+            <BattleScreen
+              pack={pack}
+              user={user}
+              marks={marks}
+              reduced={reduced}
+              apiUp={apiUp}
+              onMark={(landmarkId, correct) => setSession((current) => [...current, { landmarkId, correct, at: Date.now() }])}
+            />
+          ) : null}
+          {view === "account" ? <AccountScreen pack={pack} user={user} attempts={serverAttempts} onChange={refresh} /> : null}
+          {view === "contribute" ? <ContributeScreen pack={pack} /> : null}
+        </div>
       )}
-      {view === "title" ? (
-        <TitleScreen
-          pack={pack}
-          reduced={reduced}
-          onPlay={() => go("setup")}
-          onBattle={() => go("battle")}
-          onAccount={() => go("account")}
-          onContribute={() => go("contribute")}
-        />
-      ) : null}
-      {view === "setup" ? <SetupScreen pack={pack} onStart={start} /> : null}
-      {view === "play" && round.length > 0 ? (
-        <PlayScreen pack={pack} round={round} marks={marks} reduced={reduced} onAttempt={onAttempt} onFinish={() => void finish()} />
-      ) : null}
-      {view === "score" && round.length > 0 ? (
-        <ScoreScreen
-          pack={pack}
-          round={round}
-          picks={picks}
-          marks={marks}
-          reduced={reduced}
-          note={scoreNote}
-          rating={scoreRating}
-          onAgain={() => go("setup")}
-        />
-      ) : null}
-      {view === "battle" ? (
-        <BattleScreen
-          pack={pack}
-          user={user}
-          marks={marks}
-          reduced={reduced}
-          apiUp={apiUp}
-          onMark={(landmarkId, correct) => setSession((current) => [...current, { landmarkId, correct, at: Date.now() }])}
-        />
-      ) : null}
-      {view === "account" ? <AccountScreen pack={pack} user={user} attempts={serverAttempts} onChange={refresh} /> : null}
-      {view === "contribute" ? <ContributeScreen pack={pack} /> : null}
     </div>
   );
 }

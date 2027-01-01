@@ -4,7 +4,7 @@ import type { CityPack } from "../../cities/types";
 import type { MapMark } from "../../shared/marks";
 import "leaflet/dist/leaflet.css";
 
-const TILES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 const checkIcon = L.divIcon({
   className: "check-icon",
@@ -35,9 +35,9 @@ export function CityMap({
     if (!el) return;
     const map = L.map(el, { zoomControl: true }).setView([pack.center.lat, pack.center.lng], 11);
     L.tileLayer(TILES, {
-      subdomains: "abcd",
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     groupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;

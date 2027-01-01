@@ -3,7 +3,13 @@ import type { CityPack, Topic } from "../../cities/types";
 import { api, ApiError } from "../api";
 
 const topics: Topic[] = ["place", "history", "botany", "event"];
-const slots = ["near", "mid", "far", "sky", "title"] as const;
+const slots = [
+  { id: "near", label: "Near — foreground, moves the most" },
+  { id: "mid", label: "Mid — blocks and streets" },
+  { id: "far", label: "Far — hills and skyline" },
+  { id: "sky", label: "Sky — farthest, almost still" },
+  { id: "title", label: "Title — front card, no words" },
+] as const;
 
 export function ContributeScreen({ pack }: { pack: CityPack }) {
   const [landmarkId, setLandmarkId] = useState(pack.landmarks[0]?.id ?? "");
@@ -18,7 +24,7 @@ export function ContributeScreen({ pack }: { pack: CityPack }) {
   const [name, setName] = useState("");
   const [blurb, setBlurb] = useState("");
   const [neighborhoodId, setNeighborhoodId] = useState(pack.neighborhoods[0]?.id ?? "");
-  const [slot, setSlot] = useState<(typeof slots)[number]>("near");
+  const [slot, setSlot] = useState<(typeof slots)[number]["id"]>("near");
   const [lat, setLat] = useState(String(pack.center.lat));
   const [lng, setLng] = useState(String(pack.center.lng));
   const [file, setFile] = useState<File | null>(null);
@@ -36,7 +42,20 @@ export function ContributeScreen({ pack }: { pack: CityPack }) {
   return (
     <main className="contribute">
       <h1>Add to {pack.script}</h1>
-      <p className="note">Questions and plates stay pending until they are reviewed. They are not in the scored deck yet.</p>
+      <section>
+        <h2>For artists</h2>
+        <p>
+          This quiz is a hand-drawn city. Players learn a real place, then the map keeps a green check or a grey miss.
+          Your drawing can be one of the ink plates that slide behind the question.
+        </p>
+        <p className="note">
+          Draw one location, in ink, on a transparent ground, with no words in the picture.
+          Near plates move the most. Far and sky plates barely move.
+          A place does not have to be in the quiz yet. Name it, say what the drawing shows, and give its real coordinates.
+          Harbor and the Valley are waiting. The plate stays pending until it is reviewed, so it does not enter a scored round on its own.
+          The full brief is docs/artists.md.
+        </p>
+      </section>
       <form onSubmit={(event) => {
         event.preventDefault();
         void guard(async () => {
@@ -105,15 +124,16 @@ export function ContributeScreen({ pack }: { pack: CityPack }) {
       }}>
         <h2>Artwork plate</h2>
         <label>Name<input value={name} onChange={(event) => setName(event.target.value)} /></label>
-        <label>What it is<textarea value={blurb} onChange={(event) => setBlurb(event.target.value)} /></label>
+        <label>What the drawing shows<textarea value={blurb} onChange={(event) => setBlurb(event.target.value)} /></label>
+        <p className="note">Use the coordinates of this spot. The numbers start at the city center so you have a place to edit.</p>
         <label>Neighborhood
           <select value={neighborhoodId} onChange={(event) => setNeighborhoodId(event.target.value)}>
             {pack.neighborhoods.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label>Depth
-          <select value={slot} onChange={(event) => setSlot(event.target.value as (typeof slots)[number])}>
-            {slots.map((item) => <option key={item} value={item}>{item}</option>)}
+          <select value={slot} onChange={(event) => setSlot(event.target.value as (typeof slots)[number]["id"])}>
+            {slots.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>
         <label>Latitude<input value={lat} onChange={(event) => setLat(event.target.value)} /></label>

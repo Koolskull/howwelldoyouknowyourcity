@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Layer } from "../../cities/types";
 import { CAMERA_Z, layerShift } from "./frame";
@@ -55,11 +55,22 @@ function InkPlate({ layer }: { layer: Layer }) {
   );
 }
 
+function webglAvailable(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
 export function CityStage({ layers }: { layers: Layer[] }) {
+  const [ready] = useState(webglAvailable);
   const plates = layers.filter((layer) => layer.id !== "title");
+  if (!ready) return null;
   return (
     <div className="stage" aria-hidden="true">
-      <Canvas orthographic gl={{ alpha: true, antialias: true }} dpr={[1, 2]}>
+      <Canvas orthographic gl={{ alpha: true, antialias: true }} dpr={[1, 2]} style={{ pointerEvents: "none" }}>
         <StageCamera />
         {plates.map((layer) => (
           <InkPlate key={layer.id} layer={layer} />

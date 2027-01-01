@@ -9,6 +9,7 @@
     "dev:client": "vite",
     "dev:server": "bun --watch src/server/index.ts",
     "build": "vite build",
+    "build:pages": "vite build --base /howwelldoyouknowyourcity/",
     "test": "bun test",
     "start": "bun src/server/index.ts"
   },
