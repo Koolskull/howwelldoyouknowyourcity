@@ -1,0 +1,164 @@
+:root {
+  color: #f4f4f4;
+  background: #000;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; background: #000; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: #fff; }
+
+.stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.stage canvas { width: 100%; height: 100%; }
+.shell { position: relative; z-index: 1; min-height: 100dvh; }
+
+.top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #fff;
+  background: rgba(0, 0, 0, 0.72);
+}
+.top nav, .row, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wordmark, .ghost, .solid, .choice, .chip {
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.wordmark { border: 0; padding-left: 0; text-align: left; }
+.solid { background: #fff; color: #000; }
+.chip[aria-pressed="true"], .choice[aria-pressed="true"] { background: #fff; color: #000; }
+.chip:disabled, .choice:disabled { opacity: 0.45; cursor: not-allowed; }
+.script { margin: 0; letter-spacing: 0.04em; }
+
+.title-screen {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px 16px 40px;
+}
+.title-frame { width: min(920px, 94vw); height: auto; display: block; }
+.title-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+.panel { padding: 16px; display: grid; gap: 14px; max-width: 880px; }
+.panel h1, .card h2, .account h1, .battle h1 { font-weight: 500; margin: 0; }
+.note { margin: 0; color: #d0d0d0; }
+.err { margin: 0; color: #fff; background: #222; padding: 8px 10px; }
+
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 12px;
+  height: calc(100dvh - 66px);
+  padding: 12px;
+}
+.map-pane { min-height: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+.city-map { height: 100%; min-height: 280px; background: #1a1a1a; border: 1px solid #fff; }
+.legend { display: flex; gap: 14px; margin: 0; font-size: 0.9rem; }
+.legend i { font-style: normal; }
+.swatch { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 6px; vertical-align: -1px; }
+.swatch.check { color: #178a3e; font-weight: 700; width: auto; }
+.swatch.grey { background: rgba(154, 154, 154, 0.85); border: 1px solid #4a4a4a; }
+
+.card {
+  position: relative;
+  border: 1px solid #fff;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.78);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.card.right { box-shadow: inset 0 0 0 2px #178a3e; }
+.card.right h2 { padding-right: 88px; }
+.card.wrong { background: rgba(40, 40, 40, 0.88); }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; }
+.choice.good { border-color: #178a3e; color: #b6f0c6; }
+.choice.bad { background: #3a3a3a; color: #cfcfcf; text-decoration: line-through; }
+.stamp {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 76px;
+  height: 76px;
+  border: 3px solid #178a3e;
+  color: #178a3e;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  background: #fff;
+  transform: rotate(-14deg) scale(0.3);
+  animation: stamp-in 0.38s cubic-bezier(0.2, 1.5, 0.3, 1) forwards;
+}
+@keyframes stamp-in { to { transform: rotate(-8deg) scale(1); } }
+.fact { margin: 0; }
+.readings { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.readings a { display: block; }
+.kind { display: inline-block; min-width: 4.5rem; margin-right: 6px; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; }
+
+.score { padding: 16px; display: grid; gap: 12px; }
+.score-top { display: flex; justify-content: space-between; gap: 12px; align-items: end; }
+.big { font-size: clamp(2.4rem, 8vw, 4.5rem); margin: 0; }
+.results { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.results li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 8px; }
+.hit b { color: #178a3e; }
+.miss b { color: #9a9a9a; }
+
+.account, .battle, .contribute { padding: 16px; display: grid; gap: 16px; max-width: 760px; }
+label { display: grid; gap: 4px; }
+input, select, textarea {
+  background: #000;
+  border: 1px solid #fff;
+  padding: 10px;
+  min-height: 44px;
+}
+textarea { min-height: 90px; }
+.secret { font-family: ui-monospace, monospace; letter-spacing: 0.12em; font-size: 1.1rem; }
+.board { width: 100%; border-collapse: collapse; }
+.board td { border-top: 1px solid #333; padding: 6px 4px; }
+.hp { position: absolute; left: -9999px; height: 0; }
+
+.check-icon { background: transparent !important; border: none !important; }
+.check-pop { display: block; transform-origin: center; animation: pop-check 0.42s cubic-bezier(0.2, 1.5, 0.3, 1); }
+.check-pop svg { width: 40px; height: 40px; overflow: visible; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
+.check-pop circle { fill: #fff; stroke: #178a3e; stroke-width: 2.5; }
+.check-pop path {
+  fill: none;
+  stroke: #178a3e;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw-check 0.4s 0.12s ease forwards;
+}
+@keyframes pop-check { from { transform: scale(0.15); } to { transform: scale(1); } }
+@keyframes draw-check { to { stroke-dashoffset: 0; } }
+.miss-shade { animation: shade-in 0.55s ease; }
+@keyframes shade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 800px) {
+  .play { grid-template-columns: 1fr; height: auto; }
+  .map-pane, .city-map { height: 42dvh; min-height: 42dvh; }
+  .card { min-height: 50dvh; }
+  .top { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp, .check-pop, .check-pop path, .miss-shade { animation: none; }
+  .stamp { transform: rotate(-8deg) scale(1); }
+  .check-pop path { stroke-dashoffset: 0; }
+}
