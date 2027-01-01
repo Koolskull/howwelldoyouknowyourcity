@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f3f3" />
+    <title>How well do you know your city?</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("hw-theme");
+          var theme = saved === "light" || saved === "dark" ? saved : "light";
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "light" ? "#f3f3f3" : "#000000");
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" href="/howwelldoyouknowyourcity/icon.png" />
+    <link rel="manifest" href="/howwelldoyouknowyourcity/manifest.webmanifest" />
+    <script type="module" crossorigin src="/howwelldoyouknowyourcity/assets/index-vEbqUUky.js"></script>
+    <link rel="stylesheet" crossorigin href="/howwelldoyouknowyourcity/assets/index-BLFe9ZVu.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
